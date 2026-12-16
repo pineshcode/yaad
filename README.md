@@ -1,0 +1,53 @@
+# Yaad
+
+Yaad ("remember" in Hindi and Gujarati) lets Claude place one-way reminder phone calls in **Hindi, Gujarati and English**: appointment reminders, fee or payment due dates, GST and ITR deadlines, or "call me at 6 PM" reminders for yourself. Every call opens by saying it is an automated reminder, speaks the message twice, and hangs up.
+
+Version 0.1 is for calling yourself and test numbers. Calling customers in India needs a DLT-registered sender first (see "India rules" below).
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `preview_message` | Shows the exact words a call would speak. Calls no one. |
+| `call_now` | Rings a number now. |
+| `schedule_call` | Rings a number later (times are IST unless a zone is given). |
+| `list_calls` | Shows scheduled and past calls and whether they were answered. |
+| `cancel_call` | Cancels a scheduled call. |
+
+Safety built into the server:
+
+- **Test mode by default.** `YAAD_PROVIDER=mock` places no real call.
+- **Allowed numbers only.** With a real provider, only numbers in `YAAD_ALLOWED_NUMBERS` can be called; with none set, every call is refused.
+- **Calling hours.** Monday to Saturday, 9 AM to 9 PM IST (`YAAD_CALL_WINDOW`, or `off`).
+- **Service-only wording.** Offers, discounts and sales words (English, Hindi, Gujarati) are blocked.
+- **One retry** 10 minutes after an unanswered call.
+
+## Phone services
+
+| `YAAD_PROVIDER` | Status |
+|---|---|
+| `mock` | Works. Fake calls for testing; a number ending in 0000 never answers. |
+| `twilio` | Works. Uses Twilio's Indian voices (Google Wavenet `en-IN`, `hi-IN`, `gu-IN`). |
+| `exotel` | Not built yet. Needs an Exotel account, a DLT-registered ExoPhone and a voice flow. |
+
+## Settings
+
+See `.env.example`. Twilio needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER`. Keep these private.
+
+## Two ways to run it
+
+**In Claude Code (local).** Install this folder as a plugin. The plugin starts `dist/stdio.js` and reads the settings above from your shell environment.
+
+**As a connector for Claude on the web, desktop or phone (remote).** Host `dist/http.js` (Node 20+, no install step needed) and add `https://<your-host>/mcp/<YAAD_SECRET>` as a custom connector. `render.yaml` sets this up on Render's free plan. `GET /health` is public; `GET /tick/<YAAD_SECRET>` places any due calls (point a free cron service at it so a sleeping free server wakes up). Anyone with the full `/mcp/...` address can use the tools, so keep it private.
+
+## Develop
+
+```
+npm install
+npm test        # 24 tests, all against the mock provider
+npm run build   # rebuilds dist/ (single-file bundles)
+```
+
+## India rules (summary, not legal advice)
+
+Reminder calls to existing customers are "service" calls under TRAI's TCCCPR rules, but only from a business registered on DLT, using registered numbers and scripts, after notifying its operator about robocalls. Adding any offer makes a call promotional. Twilio's guidelines say calls to India must come from a non-Indian number, which is fine for calling yourself but is not a route for calling Indian customers at scale.

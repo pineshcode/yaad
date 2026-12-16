@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "yaad": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/stdio.js"],
+      "env": {
+        "YAAD_PROVIDER": "${YAAD_PROVIDER:-mock}",
+        "YAAD_ALLOWED_NUMBERS": "${YAAD_ALLOWED_NUMBERS:-}",
+        "YAAD_SENDER_NAME": "${YAAD_SENDER_NAME:-}",
+        "YAAD_CALL_WINDOW": "${YAAD_CALL_WINDOW:-Mon-Sat 09:00-21:00}",
+        "TWILIO_ACCOUNT_SID": "${TWILIO_ACCOUNT_SID:-}",
+        "TWILIO_AUTH_TOKEN": "${TWILIO_AUTH_TOKEN:-}",
+        "TWILIO_FROM_NUMBER": "${TWILIO_FROM_NUMBER:-}"
+      }
+    }
+  }
+}

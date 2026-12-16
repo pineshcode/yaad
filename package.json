@@ -1,0 +1,23 @@
+{
+  "name": "yaad-calls",
+  "version": "0.1.0",
+  "description": "Yaad: one-way reminder calls in Hindi, Gujarati and English from Claude",
+  "main": "src/stdio.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "esbuild src/stdio.js --bundle --platform=node --format=esm --target=node20 --minify --outfile=dist/stdio.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" && esbuild src/http.js --bundle --platform=node --format=esm --target=node20 --minify --outfile=dist/http.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "start": "node dist/http.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
