@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "echo no build needed",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/:path*", "destination": "/api/index?path=:path*" }]
+}

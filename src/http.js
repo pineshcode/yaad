@@ -10,20 +10,32 @@ import { createService } from './app.js';
 import { buildMcpServer, VERSION } from './mcp.js';
 
 export function createHttpServer(service, secret) {
+  return http.createServer(createHandler(service, secret));
+}
+
+/**
+ * The request handler on its own, so it also runs as a serverless function (Vercel).
+ * opts.pathFromQuery: read the route from ?path=... (set by a rewrite) when it's there.
+ */
+export function createHandler(service, secret, opts = {}) {
   const ok = (given) => {
-    if (!given) return false;
+    if (!given || !secret) return false;
     const a = Buffer.from(given);
     const b = Buffer.from(secret);
     return a.length === b.length && timingSafeEqual(a, b);
   };
 
-  return http.createServer(async (req, res) => {
+  return async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
-    const parts = url.pathname.split('/').filter(Boolean);
+    const routed = opts.pathFromQuery ? url.searchParams.get('path') : null;
+    const pathname = routed != null ? '/' + routed.replace(/^\/+/, '') : url.pathname;
+    const parts = pathname.split('/').filter(Boolean);
     try {
-      if (url.pathname === '/' || url.pathname === '/health') {
+      if (pathname === '/' || pathname === '/health') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ name: 'yaad', version: VERSION, provider: service.provider.name }));
+        return res.end(
+          JSON.stringify({ name: 'yaad', version: VERSION, provider: service.provider.name, secretSet: Boolean(secret) }),
+        );
       }
       // Wake-up and run due calls. Point a free cron service at /tick/<secret> every few minutes.
       if (parts[0] === 'tick' && parts.length === 2 && ok(parts[1])) {
@@ -37,6 +49,7 @@ export function createHttpServer(service, secret) {
           return res.end();
         }
         const body = await readJson(req);
+        if (opts.tickOnRequest) await service.tick().catch((e) => console.error('[yaad] tick failed:', e.message));
         const server = buildMcpServer(service);
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
         res.on('close', () => {
@@ -53,10 +66,17 @@ export function createHttpServer(service, secret) {
       if (!res.headersSent) res.writeHead(500);
       res.end('Server error');
     }
-  });
+  };
 }
 
 function readJson(req) {
+  // Vercel has usually read and parsed the body already.
+  if (req.body !== undefined && req.body !== null) {
+    const b = req.body;
+    if (Buffer.isBuffer(b)) return Promise.resolve(b.length ? JSON.parse(b.toString('utf8')) : undefined);
+    if (typeof b === 'string') return Promise.resolve(b ? JSON.parse(b) : undefined);
+    return Promise.resolve(b);
+  }
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];

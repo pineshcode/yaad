@@ -52,6 +52,17 @@ npm run build   # rebuilds dist/ (single-file bundles)
 
 Reminder calls to existing customers are "service" calls under TRAI's TCCCPR rules, but only from a business registered on DLT, using registered numbers and scripts, after notifying its operator about robocalls. Adding any offer makes a call promotional. Twilio's guidelines say calls to India must come from a non-Indian number, which is fine for calling yourself but is not a route for calling Indian customers at scale.
 
+## Free hosting on Vercel (no card)
+
+1. Sign in at vercel.com with GitHub (free Hobby plan) and import the `yaad` repo. Leave the build settings as they are; `vercel.json` sets them.
+2. In the project's Settings > Environment Variables, add `YAAD_SECRET`: a random string of 24 or more letters and numbers that you make up. Redeploy.
+3. Check `https://<your-project>.vercel.app/health`. It should show `"provider":"mock"` and `"secretSet":true`.
+4. In Claude, add a custom connector with the address `https://<your-project>.vercel.app/mcp/<YAAD_SECRET>`.
+
+Test mode (`mock`) places no real calls. For real calls, add `YAAD_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` and `YAAD_ALLOWED_NUMBERS`, then redeploy.
+
+**Limit on Vercel:** Vercel keeps no files between requests, so calls scheduled for later can be lost, and nothing wakes the server at the due time. "Call now" works. Timed reminders on Vercel need a small database (for example a free Redis) and an outside timer that opens `/tick/<YAAD_SECRET>` every few minutes; that isn't built yet.
+
 ## Free hosting on Hugging Face Spaces (no card)
 
 1. Create a new Space: SDK **Docker**, template **Blank**, visibility **Public**, free CPU.
