@@ -111,3 +111,45 @@ test('Twilio errors come back as a readable failure', async () => {
   assert.equal(call.status, 'failed');
   assert.match(call.error, /unverified.*21219/);
 });
+
+test('Twilio trial refusal falls back to a smaller request, ringing once', async () => {
+  const forms = [];
+  const fetchImpl = async (url, init) => {
+    if (init.method !== 'POST') return new Response(JSON.stringify({ status: 'ringing' }), { status: 200 });
+    const form = new URLSearchParams(init.body);
+    forms.push(form);
+    if (form.has('Timeout') || form.has('From')) {
+      return new Response(JSON.stringify({ code: 21212, message: 'Invalid or disallowed parameters provided - trial accounts have limited parameter access, upgrade your account to unlock full functionality' }), { status: 400 });
+    }
+    return new Response(JSON.stringify({ sid: 'CAtrial', status: 'queued' }), { status: 201 });
+  };
+  const provider = new TwilioProvider({ accountSid: 'ACabc', authToken: 'tok', fromNumber: '+15005550006', fetchImpl });
+  const { service } = makeService({ provider, allowedNumbers: '+919876543210' });
+  const call = await service.callNow({ phone: '9876543210', message: 'Fees due Monday.', language: 'hi' });
+  assert.equal(call.status, 'placed');
+  assert.equal(call.providerCallId, 'CAtrial');
+  assert.equal(call.note, 'trial: trial number');
+  const ok = forms.at(-1);
+  assert.equal(ok.get('To'), '+919876543210');
+  assert.match(ok.get('Twiml'), /language="hi-IN"/);
+  assert.doesNotMatch(ok.get('Twiml'), /voice=/);
+  assert.equal(forms.length, 4);
+});
+
+test('Twilio trial mode skips the timeout and other errors do not retry', async () => {
+  const forms = [];
+  const fetchImpl = async (url, init) => {
+    forms.push(new URLSearchParams(init.body));
+    return new Response(JSON.stringify({ code: 21219, message: 'The number is unverified.' }), { status: 400 });
+  };
+  const provider = new TwilioProvider({ accountSid: 'ACabc', authToken: 'tok', fromNumber: '+15005550006', trial: true, fetchImpl });
+  await assert.rejects(provider.placeCall({ to: '+919876543210', twiml: '<Response/>' }), /unverified/);
+  assert.equal(forms.length, 1);
+  assert.equal(forms[0].has('Timeout'), false);
+});
+
+test('YAAD_TWILIO_TRIAL turns on trial mode', async () => {
+  const { createProvider } = await import('../src/providers/index.js');
+  const p = createProvider({ YAAD_PROVIDER: 'twilio', TWILIO_ACCOUNT_SID: 'ACx', TWILIO_AUTH_TOKEN: 't', TWILIO_FROM_NUMBER: '+1', YAAD_TWILIO_TRIAL: 'true' });
+  assert.equal(p.trial, true);
+});

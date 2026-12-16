@@ -1,6 +1,6 @@
 {
   "name": "yaad-calls",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Yaad: one-way reminder calls in Hindi, Gujarati and English from Claude",
   "main": "src/stdio.js",
   "scripts": {

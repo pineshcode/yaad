@@ -34,6 +34,8 @@ Safety built into the server:
 
 See `.env.example`. Twilio needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER`. Keep these private.
 
+Twilio trial accounts accept only a few call settings. Yaad notices Twilio's "trial accounts have limited parameter access" refusal and retries with a smaller request (no timeout, then standard voice, then the trial number). If nothing else works it plays Twilio's own sample message, since a trial may not speak your text. Set `YAAD_TWILIO_TRIAL=true` to skip the first full request. A refused request places no call, so the phone rings at most once.
+
 ## Two ways to run it
 
 **In Claude Code (local).** Install this folder as a plugin. The plugin starts `dist/stdio.js` and reads the settings above from your shell environment.

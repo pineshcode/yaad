@@ -10,6 +10,7 @@ export function createProvider(env = process.env) {
       accountSid: env.TWILIO_ACCOUNT_SID,
       authToken: env.TWILIO_AUTH_TOKEN,
       fromNumber: env.TWILIO_FROM_NUMBER,
+      trial: /^(1|true|yes|on)$/i.test(env.YAAD_TWILIO_TRIAL || ''),
     });
   }
   if (name === 'exotel') return new ExotelProvider();

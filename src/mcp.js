@@ -5,7 +5,7 @@ import { GuardError } from './message.js';
 import { describe } from './service.js';
 import { formatIst } from './rules.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 const lang = z.enum(['en', 'hi', 'gu']).describe('en = English, hi = Hindi, gu = Gujarati. Write the message in this language.');
 const phone = z.string().describe('Phone number in +91 format, like +919876543210. A 10-digit Indian mobile is also accepted.');

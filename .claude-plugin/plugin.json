@@ -1,6 +1,6 @@
 {
   "name": "yaad",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One-way reminder phone calls in Hindi, Gujarati and English. Schedule, place and track service reminders (appointments, fees, GST and ITR dates) through Twilio, with a test mode that calls no one.",
   "author": {
     "name": "Pinesh"

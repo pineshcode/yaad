@@ -93,6 +93,7 @@ export class CallService {
         providerCallId: res.providerCallId,
         providerStatus: res.status,
         placedAt: this.now().toISOString(),
+        ...(res.note ? { note: res.note } : {}),
       });
     } catch (err) {
       return this.store.update(call.id, { status: 'failed', attempts: call.attempts + 1, error: err.message });
@@ -157,6 +158,7 @@ export function describe(call) {
   if (call.attempts) bits.push(`attempts ${call.attempts}`);
   if (call.providerStatus) bits.push(`provider says ${call.providerStatus}`);
   if (call.durationSec) bits.push(`${call.durationSec}s`);
+  if (call.note) bits.push(`note: ${call.note}`);
   if (call.error) bits.push(`error: ${call.error}`);
   bits.push(`message: "${call.message}"`);
   return bits.join(' · ');
