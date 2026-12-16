@@ -51,3 +51,13 @@ npm run build   # rebuilds dist/ (single-file bundles)
 ## India rules (summary, not legal advice)
 
 Reminder calls to existing customers are "service" calls under TRAI's TCCCPR rules, but only from a business registered on DLT, using registered numbers and scripts, after notifying its operator about robocalls. Adding any offer makes a call promotional. Twilio's guidelines say calls to India must come from a non-Indian number, which is fine for calling yourself but is not a route for calling Indian customers at scale.
+
+## Free hosting on Hugging Face Spaces (no card)
+
+1. Create a new Space: SDK **Docker**, template **Blank**, visibility **Public**, free CPU.
+2. In the Space's Files tab, add a file named `Dockerfile` with the contents of `deploy/huggingface/Dockerfile`.
+3. In Settings > Variables and secrets, add a **secret** `YAAD_SECRET` (any random text, at least 24 characters).
+4. The server answers at `https://<your-user>-<space-name>.hf.space`. The connector address is `.../mcp/<YAAD_SECRET>`.
+5. For real calls, add secrets `YAAD_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `YAAD_ALLOWED_NUMBERS`, then restart the Space.
+
+Free Spaces sleep after about 48 hours without visits, and the call list resets when the Space restarts.
